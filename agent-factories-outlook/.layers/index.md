@@ -1,6 +1,6 @@
 ---
 title: "Conteneurs de développement, machines distantes et usines d'agents"
-description: "Où va le poste du développeur quand l'agent travaille seul : le conteneur de développement comme environnement et comme cage, les machines de développement distantes, les agents dans le cloud, et l'usine d'agents qui assemble tout ce que le stack a construit."
+description: "Où va le poste du développeur quand l'agent travaille seul : le conteneur de développement comme environnement et comme cage, les machines de développement distantes, les agents dans le cloud, et l'usine d'agents qui assemble les briques qui encadrent un agent."
 tags:
   - bit
   - ai
@@ -9,7 +9,7 @@ duration: 15
 requires: "0.4.0"
 ---
 
-Tout au long de ce stack, l'agent a travaillé sur votre poste, sous vos yeux : vous lanciez la demande, vous lisiez ce qu'il faisait, vous commitiez. Ce bit regarde la suite. L'agent travaille de plus en plus **sans vous** : dans un conteneur, sur une machine distante, puis dans le cloud, plusieurs à la fois. Chaque étape demande un environnement plus isolé et plus reproductible, et des garde-fous qui ne dépendent plus de votre attention.
+Le plus souvent, un agent de code travaille sur votre poste, sous vos yeux : vous lancez la demande, vous lisez ce qu'il fait, vous commitez. Ce bit regarde la suite. L'agent travaille de plus en plus **sans vous** : dans un conteneur, sur une machine distante, puis dans le cloud, plusieurs à la fois. Chaque étape demande un environnement plus isolé et plus reproductible, et des garde-fous qui ne dépendent plus de votre attention.
 
 **Pour qui** : un développeur qui a configuré un agent et l'a fait coder, ce que font les labs [Une configuration d'agent portable d'abord](https://byte-layers.com/fr/labs/portable-agent-config) et [Spécification contre vibe coding](https://byte-layers.com/fr/labs/spec-vs-vibe).
 
@@ -21,11 +21,11 @@ Tout au long de ce stack, l'agent a travaillé sur votre poste, sous vos yeux : 
 
 **Ce que c'est.** Un **conteneur de développement** (*dev container*) est un conteneur qui contient tout ce qu'il faut pour travailler sur un projet : le langage dans la bonne version, les outils, les extensions de l'éditeur. Il est décrit par un fichier, `.devcontainer/devcontainer.json`, commité avec le code. Le format est une spécification ouverte, publiée sur [containers.dev](https://containers.dev/), et lue par VS Code, les IDE JetBrains, GitHub Codespaces et une interface en ligne de commande de référence.
 
-Pour le projet `todo-api` des labs, le fichier tient en quelques lignes :
+Pour un petit projet Node.js, le fichier tient en quelques lignes :
 
 ```json
 {
-  "name": "todo-api",
+  "name": "mon-projet",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
   "postCreateCommand": "npm test",
   "customizations": {
@@ -42,7 +42,7 @@ Pour le projet `todo-api` des labs, le fichier tient en quelques lignes :
 | `postCreateCommand` | une commande lancée une fois le conteneur créé : ici les tests, qui prouvent que l'environnement marche |
 | `customizations.vscode.extensions` | les extensions que VS Code installe dans le conteneur |
 
-Avec ce fichier, chaque développeur, et chaque agent, travaille dans le même environnement : fini « chez moi ça marche ». La commande `devcontainer up --workspace-folder .`, de l'interface `@devcontainers/cli`, construit et démarre ce conteneur sans éditeur ; avec ce fichier, elle lance les sept tests du projet, qui passent.
+Avec ce fichier, chaque développeur, et chaque agent, travaille dans le même environnement : fini « chez moi ça marche ». La commande `devcontainer up --workspace-folder .`, de l'interface `@devcontainers/cli`, construit et démarre ce conteneur sans éditeur ; avec ce fichier, elle lance les tests du projet.
 
 **Pourquoi ça compte pour un agent.** Le conteneur est aussi une **cage**. L'agent qui y travaille ne voit que le projet et ce que le conteneur contient, pas vos clés SSH ni vos autres dépôts. C'est ce qui permet de lui laisser plus de liberté. La documentation de Claude Code fournit un conteneur de développement de référence, avec un pare-feu qui n'autorise que quelques destinations réseau, pour le faire tourner sans demander d'accord à chaque commande. Elle prévient aussi : même dans ce conteneur, un projet malveillant peut faire sortir tout ce qui s'y trouve, identifiants de l'agent compris. La cage limite les dégâts, elle ne remplace ni les permissions ni la relecture.
 
@@ -70,15 +70,15 @@ L'intérêt pour une équipe : un nouvel arrivant code en quelques minutes, un p
 | Google Jules | une demande sur un dépôt GitHub | une machine virtuelle de Google |
 | Claude Code, sessions cloud (ex-Claude Code *on the web*) | une demande sur claude.ai, l'application mobile ou le terminal | un environnement géré par Anthropic ; la session continue navigateur fermé |
 
-Ce mode change la relecture. Vous ne voyez plus l'agent travailler : vous jugez le **résultat**, une demande de fusion. Tout ce que vous avez mis en place dans ce stack devient alors indispensable : des instructions dans `AGENTS.md`, des permissions et des hooks qui s'appliquent sans vous, une spécification qui dit ce qui est attendu, des tests qui jugent.
+Ce mode change la relecture. Vous ne voyez plus l'agent travailler : vous jugez le **résultat**, une demande de fusion. Tout ce qui encadre un agent devient alors indispensable : des instructions dans `AGENTS.md`, des permissions et des hooks qui s'appliquent sans vous, une spécification qui dit ce qui est attendu, des tests qui jugent.
 
 ## 4 - L'usine d'agents
 
 **Ce que c'est.** Une **usine d'agents** (*agent factory*) organise plusieurs agents comme une chaîne de production. Le travail entre sous forme d'issues ; chaque agent en prend une, dans son propre environnement isolé ; il produit une demande de fusion ; des contrôles automatiques et des humains la valident avant qu'elle n'entre dans le code. Le terme désigne une organisation, pas un produit : chaque équipe assemble la sienne, avec un orchestrateur, des agents dans le cloud ou des conteneurs, et sa forge.
 
-Une usine reprend, à plus grande échelle, chaque brique de ce stack :
+Une usine reprend, à plus grande échelle, chaque brique qui encadre un agent :
 
-| Brique de l'usine | Ce qui la rend possible | Où vous l'avez pratiquée |
+| Brique de l'usine | Ce qui la rend possible | Où la pratiquer |
 |---|---|---|
 | des agents interchangeables | une configuration portable, lue par plusieurs harness | [Une configuration d'agent portable d'abord](https://byte-layers.com/fr/labs/portable-agent-config), [Passer sa configuration à un autre harness](https://byte-layers.com/fr/labs/port-agent-config) |
 | des garde-fous sans surveillance | des permissions et des hooks qui garantissent, au lieu de demander | [Hooks : demander ou garantir](https://byte-layers.com/fr/labs/agent-hooks) |
@@ -86,14 +86,14 @@ Une usine reprend, à plus grande échelle, chaque brique de ce stack :
 | un contrôle du résultat | des tests d'acceptation écrits avant le code | [Spécification contre vibe coding](https://byte-layers.com/fr/labs/spec-vs-vibe) |
 | des environnements isolés | conteneurs de développement, machines distantes | sections 1 et 2 de ce bit |
 
-Deux limites restent entières. La première est le **coût** : plusieurs agents en parallèle consomment beaucoup de jetons, et une usine sérieuse fixe un budget par tâche. La seconde est la **relecture humaine** : une usine produit plus de demandes de fusion qu'une équipe ne peut en relire attentivement. Les contrôles automatiques, l'analyse de code, les tests, les règles de qualité, deviennent le premier filtre. C'est l'objet du stack sur la qualité du code.
+Deux limites restent entières. La première est le **coût** : plusieurs agents en parallèle consomment beaucoup de jetons, et une usine sérieuse fixe un budget par tâche. La seconde est la **relecture humaine** : une usine produit plus de demandes de fusion qu'une équipe ne peut en relire attentivement. Les contrôles automatiques, l'analyse de code, les tests, les règles de qualité, deviennent le premier filtre. Le bit [Les outils d'analyse de code](https://byte-layers.com/fr/bits/code-analysis-tools) les compare.
 
 ## Récap
 
 - Un **conteneur de développement**, décrit par `.devcontainer/devcontainer.json`, donne à chacun, humain ou agent, le même environnement ; c'est aussi une **cage** qui limite ce que l'agent peut atteindre, sans remplacer les permissions.
 - Le même fichier démarre l'environnement sur une **machine distante** : Codespaces, Coder, DevPod, Ona.
 - Les **agents dans le cloud** travaillent seuls et rendent une demande de fusion : on juge le résultat, pas le travail.
-- Une **usine d'agents** assemble tout le stack : configuration portable, garde-fous, spécifications, tests, environnements isolés. Ses limites sont le coût et la capacité de relecture.
+- Une **usine d'agents** assemble toutes ces briques : configuration portable, garde-fous, spécifications, tests, environnements isolés. Ses limites sont le coût et la capacité de relecture.
 
 > 📖 [La spécification Development Containers (en anglais)](https://containers.dev/implementors/spec/) · [Claude Code : conteneurs de développement (en anglais)](https://code.claude.com/docs/en/devcontainer) · [GitHub Copilot : l'agent cloud (en anglais)](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/create-a-pr) · [Claude Code : sessions cloud (en anglais)](https://code.claude.com/docs/en/claude-code-on-the-web) · [Coder (en anglais)](https://coder.com/docs) · [Gitpod devient Ona (en anglais)](https://ona.com/stories/gitpod-is-now-ona)
 
